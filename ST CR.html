@@ -1,0 +1,513 @@
+
+<style>
+  h2.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--font-sans,sans-serif);background:transparent}
+  .dash{padding:1.5rem 0;max-width:100%}
+  .header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;padding-bottom:1rem;border-bottom:0.5px solid var(--color-border-tertiary)}
+  .header-left h1{font-size:18px;font-weight:500;color:var(--color-text-primary);margin-bottom:2px}
+  .header-left p{font-size:12px;color:var(--color-text-secondary)}
+  .badge{font-size:11px;padding:4px 10px;border-radius:var(--border-radius-md);background:var(--color-background-info);color:var(--color-text-info);font-weight:500}
+  .nav{display:flex;gap:6px;margin-bottom:1.5rem;flex-wrap:wrap}
+  .nav-btn{font-size:12px;padding:6px 14px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:transparent;color:var(--color-text-secondary);cursor:pointer;transition:all .2s}
+  .nav-btn.active{background:var(--color-background-secondary);color:var(--color-text-primary);border-color:var(--color-border-primary);font-weight:500}
+  .section{display:none}
+  .section.active{display:block}
+  .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:1.5rem}
+  .kpi{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:1rem;text-align:center}
+  .kpi-label{font-size:11px;color:var(--color-text-secondary);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px}
+  .kpi-val{font-size:22px;font-weight:500;color:var(--color-text-primary);margin-bottom:2px}
+  .kpi-sub{font-size:11px;color:var(--color-text-tertiary)}
+  .kpi-pos{color:#1D9E75}
+  .kpi-neg{color:#D85A30}
+  .chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+  .chart-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;margin-bottom:1rem}
+  .chart-box{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem}
+  .chart-box-full{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem;margin-bottom:1rem}
+  .chart-title{font-size:12px;font-weight:500;color:var(--color-text-primary);margin-bottom:4px}
+  .chart-sub{font-size:11px;color:var(--color-text-secondary);margin-bottom:12px}
+  .legend{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:8px;font-size:11px;color:var(--color-text-secondary)}
+  .legend span{display:flex;align-items:center;gap:4px}
+  .legend-dot{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+  .table-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th{font-weight:500;color:var(--color-text-secondary);padding:8px 10px;text-align:left;border-bottom:0.5px solid var(--color-border-tertiary);font-size:11px;text-transform:uppercase;letter-spacing:.4px}
+  td{padding:7px 10px;border-bottom:0.5px solid var(--color-border-tertiary);color:var(--color-text-primary)}
+  tr:last-child td{border-bottom:none}
+  tr:hover td{background:var(--color-background-secondary)}
+  .trend-up{color:#1D9E75;font-weight:500}
+  .trend-down{color:#D85A30;font-weight:500}
+  .trend-flat{color:#888780;font-weight:500}
+  .risk-tag{display:inline-block;font-size:10px;padding:2px 7px;border-radius:var(--border-radius-md)}
+  .risk-high{background:#FAECE7;color:#993C1D}
+  .risk-med{background:#FAEEDA;color:#854F0B}
+  .risk-low{background:#E1F5EE;color:#0F6E56}
+  .insight-card{background:var(--color-background-secondary);border-left:3px solid;border-radius:0 var(--border-radius-md) var(--border-radius-md) 0;padding:.75rem 1rem;margin-bottom:.75rem;font-size:13px;line-height:1.5}
+  .insight-card.blue{border-color:#378ADD}
+  .insight-card.green{border-color:#639922}
+  .insight-card.amber{border-color:#BA7517}
+  .insight-card.coral{border-color:#D85A30}
+  .insight-title{font-weight:500;color:var(--color-text-primary);margin-bottom:3px;font-size:12px}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+  .rank-num{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--color-background-info);color:var(--color-text-info);font-size:10px;font-weight:500}
+  @media(max-width:560px){.chart-grid,.chart-grid-3,.two-col{grid-template-columns:1fr}}
+</style>
+
+<div class="dash">
+  <h2 class="sr-only">Dashboard ejecutivo ST Costa Rica — análisis de agencias Virtuoso y Signature 2024 a 2026</h2>
+
+  <div class="header">
+    <div class="header-left">
+      <h1><i class="ti ti-chart-bar" aria-hidden="true"></i> ST Costa Rica — Análisis ejecutivo de ventas</h1>
+      <p>Agencias Virtuoso & Signature · Enero 2024 – Mayo 2026 · 113 agencias únicas</p>
+    </div>
+    <span class="badge"><i class="ti ti-calendar" aria-hidden="true"></i> 2024–2026</span>
+  </div>
+
+  <div class="nav" role="tablist" aria-label="Secciones del dashboard">
+    <button class="nav-btn active" onclick="showSection('overview')" role="tab">Resumen general</button>
+    <button class="nav-btn" onclick="showSection('agencies')" role="tab">Agencias top 25</button>
+    <button class="nav-btn" onclick="showSection('chains')" role="tab">Virtuoso vs Signature</button>
+    <button class="nav-btn" onclick="showSection('retention')" role="tab">Retención</button>
+    <button class="nav-btn" onclick="showSection('inactive')" role="tab">Inactivas & riesgos</button>
+    <button class="nav-btn" onclick="showSection('insights')" role="tab">Hallazgos clave</button>
+  </div>
+
+  <!-- OVERVIEW -->
+  <div id="section-overview" class="section active">
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-label">Venta neta total</div><div class="kpi-val">$3.0M</div><div class="kpi-sub">2024 + 2025 + 2026</div></div>
+      <div class="kpi"><div class="kpi-label">Total bookings</div><div class="kpi-val">357</div><div class="kpi-sub">Transacciones acumuladas</div></div>
+      <div class="kpi"><div class="kpi-label">Agencias únicas</div><div class="kpi-val">113</div><div class="kpi-sub">Cartera 2024–2026</div></div>
+      <div class="kpi"><div class="kpi-label">Ticket promedio</div><div class="kpi-val">$8,413</div><div class="kpi-sub">Por booking (3 años)</div></div>
+      <div class="kpi"><div class="kpi-label">Churn 2025</div><div class="kpi-val kpi-neg">48.6%</div><div class="kpi-sub">34 agencias perdidas</div></div>
+      <div class="kpi"><div class="kpi-label">Churn 2026</div><div class="kpi-val kpi-neg">60.6%</div><div class="kpi-sub">40 agencias perdidas</div></div>
+    </div>
+
+    <div class="chart-grid">
+      <div class="chart-box">
+        <div class="chart-title">Venta neta por año ($)</div>
+        <div class="chart-sub">Comparativa anual de ingresos</div>
+        <div class="legend">
+          <span><span class="legend-dot" style="background:#378ADD"></span>2024</span>
+          <span><span class="legend-dot" style="background:#1D9E75"></span>2025</span>
+          <span><span class="legend-dot" style="background:#BA7517"></span>2026 (parcial)</span>
+        </div>
+        <div style="position:relative;height:200px"><canvas id="c1" role="img" aria-label="Ventas netas 2024 1.21M, 2025 1.19M, 2026 parcial 599K">Ventas: 2024 $1.21M, 2025 $1.19M, 2026 $599K.</canvas></div>
+      </div>
+      <div class="chart-box">
+        <div class="chart-title">Bookings y ticket promedio por año</div>
+        <div class="chart-sub">Volumen de transacciones y valor unitario</div>
+        <div class="legend">
+          <span><span class="legend-dot" style="background:#534AB7"></span>Bookings</span>
+          <span><span class="legend-dot" style="background:#D85A30"></span>Ticket promedio</span>
+        </div>
+        <div style="position:relative;height:200px"><canvas id="c2" role="img" aria-label="Bookings 2024 154, 2025 130, 2026 73. Ticket promedio 7871, 9174, 8201">Bookings: 154, 130, 73. Tickets: $7,871 $9,174 $8,201.</canvas></div>
+      </div>
+    </div>
+
+    <div class="chart-grid">
+      <div class="chart-box">
+        <div class="chart-title">Agencias activas por año</div>
+        <div class="chart-sub">Evolución de la cartera activa</div>
+        <div class="legend"><span><span class="legend-dot" style="background:#1D9E75"></span>Activas</span><span><span class="legend-dot" style="background:#D85A30"></span>Perdidas</span><span><span class="legend-dot" style="background:#378ADD"></span>Nuevas</span></div>
+        <div style="position:relative;height:200px"><canvas id="c3" role="img" aria-label="Agencias activas 70, 66, 42. Perdidas 0, 34, 40. Nuevas 0, 30, 16">Activas: 70, 66, 42.</canvas></div>
+      </div>
+      <div class="chart-box">
+        <div class="chart-title">Distribución de venta Virtuoso vs Signature</div>
+        <div class="chart-sub">Participación por cadena (3 años)</div>
+        <div class="legend"><span><span class="legend-dot" style="background:#378ADD"></span>Virtuoso $2.82M</span><span><span class="legend-dot" style="background:#D85A30"></span>Signature $181K</span></div>
+        <div style="position:relative;height:200px"><canvas id="c4" role="img" aria-label="Virtuoso 94% del total, Signature 6%">Virtuoso 94%, Signature 6%.</canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AGENCIES TOP 25 -->
+  <div id="section-agencies" class="section">
+    <div class="chart-box-full">
+      <div class="chart-title">Top 10 agencias por venta total 2024–2026 ($)</div>
+      <div class="chart-sub">Ranking de las agencias con mayor facturación acumulada</div>
+      <div class="legend"><span><span class="legend-dot" style="background:#378ADD"></span>2024</span><span><span class="legend-dot" style="background:#1D9E75"></span>2025</span><span><span class="legend-dot" style="background:#BA7517"></span>2026</span></div>
+      <div style="position:relative;height:360px"><canvas id="c5" role="img" aria-label="Top 10 agencias por venta acumulada">Rankings de agencias.</canvas></div>
+    </div>
+
+    <div class="chart-box-full">
+      <div class="chart-title">Ticket promedio por agencia (top 15)</div>
+      <div class="chart-sub">Rentabilidad por booking — identifica agencias de mayor valor unitario</div>
+      <div class="legend"><span><span class="legend-dot" style="background:#534AB7"></span>Ticket promedio ($)</span></div>
+      <div style="position:relative;height:340px"><canvas id="c6" role="img" aria-label="Ticket promedio por agencia">Tickets por agencia.</canvas></div>
+    </div>
+
+    <div class="chart-box-full">
+      <div class="chart-title">Tabla completa — top 25 agencias activas</div>
+      <div class="chart-sub">Ordenadas por venta total acumulada 2024–2026</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Agencia</th><th>Cadena</th><th>Venta 2024</th><th>Venta 2025</th><th>Venta 2026</th><th>Total</th><th>Bookings</th><th>Ticket prom.</th><th>Tendencia</th></tr></thead>
+          <tbody id="agency-table"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- VIRTUOSO VS SIGNATURE -->
+  <div id="section-chains" class="section">
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-label">Virtuoso 2024</div><div class="kpi-val">$1.19M</div><div class="kpi-sub">150 bookings · 68 agencias</div></div>
+      <div class="kpi"><div class="kpi-label">Virtuoso 2025</div><div class="kpi-val">$1.09M</div><div class="kpi-sub">126 bookings · 64 agencias</div></div>
+      <div class="kpi"><div class="kpi-label">Virtuoso 2026</div><div class="kpi-val">$539K</div><div class="kpi-sub">70 bookings · 41 agencias</div></div>
+      <div class="kpi"><div class="kpi-label">Signature 2024</div><div class="kpi-val">$23K</div><div class="kpi-sub">4 bookings · 2 agencias</div></div>
+      <div class="kpi"><div class="kpi-label">Signature 2025</div><div class="kpi-val">$98K</div><div class="kpi-sub">4 bookings · 2 agencias</div></div>
+      <div class="kpi"><div class="kpi-label">Signature 2026</div><div class="kpi-val">$60K</div><div class="kpi-sub">3 bookings · 1 agencia</div></div>
+    </div>
+
+    <div class="chart-grid">
+      <div class="chart-box">
+        <div class="chart-title">Venta neta por cadena y año ($)</div>
+        <div class="chart-sub">Evolución comparativa Virtuoso vs Signature</div>
+        <div class="legend"><span><span class="legend-dot" style="background:#378ADD"></span>Virtuoso</span><span><span class="legend-dot" style="background:#D85A30"></span>Signature</span></div>
+        <div style="position:relative;height:220px"><canvas id="c7" role="img" aria-label="Venta por cadena por año">Ventas por cadena.</canvas></div>
+      </div>
+      <div class="chart-box">
+        <div class="chart-title">Ticket promedio por cadena ($)</div>
+        <div class="chart-sub">Rentabilidad por booking — Signature supera a Virtuoso en 2025–26</div>
+        <div class="legend"><span><span class="legend-dot" style="background:#378ADD"></span>Virtuoso</span><span><span class="legend-dot" style="background:#D85A30"></span>Signature</span></div>
+        <div style="position:relative;height:220px"><canvas id="c8" role="img" aria-label="Ticket promedio por cadena">Tickets por cadena.</canvas></div>
+      </div>
+    </div>
+
+    <div class="chart-box-full">
+      <div class="chart-title">Análisis de rentabilidad: Signature supera en ticket promedio</div>
+      <div class="chart-sub">Relación entre bookings y venta neta por cadena (2024–2026)</div>
+      <div class="legend"><span><span class="legend-dot" style="background:#378ADD"></span>Virtuoso</span><span><span class="legend-dot" style="background:#D85A30"></span>Signature</span></div>
+      <div style="position:relative;height:240px"><canvas id="c9" role="img" aria-label="Comparativa bookings vs venta por cadena">Comparativa cadenas.</canvas></div>
+    </div>
+  </div>
+
+  <!-- RETENTION -->
+  <div id="section-retention" class="section">
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-label">Retención 24→25</div><div class="kpi-val" style="color:#1D9E75">51.4%</div><div class="kpi-sub">36 de 70 agencias</div></div>
+      <div class="kpi"><div class="kpi-label">Retención 25→26</div><div class="kpi-val" style="color:#BA7517">39.4%</div><div class="kpi-sub">26 de 66 agencias</div></div>
+      <div class="kpi"><div class="kpi-label">Fidelidad 3 años</div><div class="kpi-val" style="color:#378ADD">17</div><div class="kpi-sub">Activas 2024+2025+2026</div></div>
+      <div class="kpi"><div class="kpi-label">Churn 24→25</div><div class="kpi-val kpi-neg">48.6%</div><div class="kpi-sub">34 agencias perdidas</div></div>
+      <div class="kpi"><div class="kpi-label">Nuevas en 2025</div><div class="kpi-val" style="color:#1D9E75">30</div><div class="kpi-sub">Sin historial en 2024</div></div>
+      <div class="kpi"><div class="kpi-label">Nuevas en 2026</div><div class="kpi-val" style="color:#1D9E75">16</div><div class="kpi-sub">Sin historial previo</div></div>
+    </div>
+
+    <div class="chart-grid">
+      <div class="chart-box">
+        <div class="chart-title">Flujo de cartera por año</div>
+        <div class="chart-sub">Agencias activas, nuevas y perdidas cada año</div>
+        <div class="legend"><span><span class="legend-dot" style="background:#1D9E75"></span>Activas</span><span><span class="legend-dot" style="background:#378ADD"></span>Nuevas</span><span><span class="legend-dot" style="background:#D85A30"></span>Perdidas</span></div>
+        <div style="position:relative;height:220px"><canvas id="c10" role="img" aria-label="Flujo de cartera de agencias por año">Flujo de cartera.</canvas></div>
+      </div>
+      <div class="chart-box">
+        <div class="chart-title">Segmentos de continuidad de cartera</div>
+        <div class="chart-sub">Distribución de agencias por nivel de fidelidad</div>
+        <div class="legend"><span><span class="legend-dot" style="background:#378ADD"></span>3 años seguidos</span><span><span class="legend-dot" style="background:#1D9E75"></span>Retenidas 25→26</span><span><span class="legend-dot" style="background:#BA7517"></span>Nuevas 2025</span><span><span class="legend-dot" style="background:#D85A30"></span>Perdidas churn</span><span><span class="legend-dot" style="background:#534AB7"></span>Nuevas 2026</span></div>
+        <div style="position:relative;height:220px"><canvas id="c11" role="img" aria-label="Distribución de segmentos de continuidad">Segmentos fidelidad.</canvas></div>
+      </div>
+    </div>
+
+    <div class="insight-card blue">
+      <div class="insight-title"><i class="ti ti-bulb" aria-hidden="true"></i> Paradoja de crecimiento</div>
+      2025 registró menos agencias activas (66 vs 70 en 2024) pero casi la misma venta neta. El ticket promedio creció $1,303 (+16.6%). La cartera se está auto-purificando hacia clientes de mayor valor: menos agencias, más rentables.
+    </div>
+    <div class="insight-card amber">
+      <div class="insight-title"><i class="ti ti-alert-triangle" aria-hidden="true"></i> Alerta de churn acelerado</div>
+      El churn pasó de 48.6% en 2025 a 60.6% en 2026 (parcial). Solo 17 agencias han mostrado fidelidad los tres años consecutivos. El reto estratégico es retener las agencias de alto valor antes de que migren a competidores.
+    </div>
+  </div>
+
+  <!-- INACTIVE -->
+  <div id="section-inactive" class="section">
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-label">Agencias inactivas</div><div class="kpi-val kpi-neg">19+</div><div class="kpi-sub">Activas 2024 sin actividad posterior</div></div>
+      <div class="kpi"><div class="kpi-label">Venta perdida</div><div class="kpi-val kpi-neg">$295K+</div><div class="kpi-sub">Ingresos no recuperados</div></div>
+      <div class="kpi"><div class="kpi-label">Booking único</div><div class="kpi-val" style="color:#BA7517">12</div><div class="kpi-sub">Agencias con 1 sola venta</div></div>
+      <div class="kpi"><div class="kpi-label">Alta rentabilidad perdida</div><div class="kpi-val kpi-neg">2</div><div class="kpi-sub">Posible migración a competidor</div></div>
+    </div>
+
+    <div class="chart-box-full">
+      <div class="chart-title">Venta perdida por agencia inactiva ($) — top 15</div>
+      <div class="chart-sub">Agencias que compraron en 2024 y no volvieron — oportunidad de recuperación</div>
+      <div class="legend"><span><span class="legend-dot" style="background:#D85A30"></span>Venta perdida (2024)</span></div>
+      <div style="position:relative;height:340px"><canvas id="c12" role="img" aria-label="Venta perdida por agencias inactivas">Agencias inactivas.</canvas></div>
+    </div>
+
+    <div class="chart-box-full">
+      <div class="chart-title">Señales de riesgo — agencias inactivas</div>
+      <div class="chart-sub">Clasificación por tipo de riesgo para priorizar estrategia de recuperación</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Agencia</th><th>Venta 2024</th><th>Bookings</th><th>Ticket prom.</th><th>Señal de riesgo</th></tr></thead>
+          <tbody id="inactive-table"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- INSIGHTS -->
+  <div id="section-insights" class="section">
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-label">Agencia de más crecimiento</div><div class="kpi-val" style="font-size:14px">Fora Travel</div><div class="kpi-sub kpi-pos">+307% en venta 2024→2025</div></div>
+      <div class="kpi"><div class="kpi-label">Ticket más alto 2025</div><div class="kpi-val" style="font-size:14px">Grupo Nuba</div><div class="kpi-sub">$19,499 por booking</div></div>
+      <div class="kpi"><div class="kpi-label">Mercado principal</div><div class="kpi-val" style="font-size:14px">EE. UU.</div><div class="kpi-sub">País origen #1 los 3 años</div></div>
+      <div class="kpi"><div class="kpi-label">Mercado secundario</div><div class="kpi-val" style="font-size:14px">México</div><div class="kpi-sub">País origen #2 los 3 años</div></div>
+    </div>
+
+    <div class="two-col">
+      <div>
+        <div class="insight-card green">
+          <div class="insight-title"><i class="ti ti-rocket" aria-hidden="true"></i> Fora Travel: la disrupción silenciosa</div>
+          Con solo $11,706 en 2024 (6 bookings), Fora Travel explotó a $47,712 en 2025 (11 bookings) y ya acumula $47,625 en 2026 (9 bookings). Crece 307% en venta en 12 meses. Es la agencia con mayor ROI de atención comercial en toda la cartera.
+        </div>
+        <div class="insight-card blue">
+          <div class="insight-title"><i class="ti ti-world" aria-hidden="true"></i> España irrumpe como mercado emergente</div>
+          Grupo Nuba (España) no existía en 2024. En 2025 generó $58,499 en solo 3 bookings ($19,499/booking): el ticket más alto de cualquier agencia ese año. Señal de que Europa puede ser un canal de lujo subutilizado con alto potencial.
+        </div>
+        <div class="insight-card amber">
+          <div class="insight-title"><i class="ti ti-diamond" aria-hidden="true"></i> Signature: pequeño pero ultra premium</div>
+          Con apenas 2–4 agencias activas por año, Signature genera tickets consistentemente superiores. En 2025, su ticket promedio fue $24,460 vs $8,689 de Virtuoso. La relación rentabilidad/esfuerzo comercial favorece claramente a Signature.
+        </div>
+      </div>
+      <div>
+        <div class="insight-card coral">
+          <div class="insight-title"><i class="ti ti-trending-up" aria-hidden="true"></i> Travel One: la estrella emergente</div>
+          Travel One pasó de $32,521 en 2024 a $88,730 en 2026 (solo en el período parcial). Con 4 bookings totales y un ticket promedio de $40,208, representa la mayor concentración de valor por transacción en Virtuoso.
+        </div>
+        <div class="insight-card blue">
+          <div class="insight-title"><i class="ti ti-arrow-up-right" aria-hidden="true"></i> Hill's Travel: de cero a $68K en 2 años</div>
+          Sin ningún booking en 2024, Hill's Travel generó $18,589 en 2025 y $50,167 en 2026 (parcial). Es un ejemplo de agencia que tomó tiempo en comenzar pero ahora acelera de forma consistente. Candidata a top 5 en 2026.
+        </div>
+        <div class="insight-card amber">
+          <div class="insight-title"><i class="ti ti-chart-pie" aria-hidden="true"></i> Concentración de riesgo en top 5</div>
+          Las 5 agencias principales representan $760K de $3.0M totales (25.3% de la cartera). Si alguna de estas migra a un competidor, el impacto en la venta sería significativo. Diversificación es clave.
+        </div>
+      </div>
+    </div>
+
+    <div class="chart-box-full" style="margin-top:1rem">
+      <div class="chart-title">Evolución de los top 5 clientes — venta por año ($)</div>
+      <div class="chart-sub">Trayectoria comparativa de las agencias de mayor facturación acumulada</div>
+      <div class="legend">
+        <span><span class="legend-dot" style="background:#378ADD"></span>Virtuoso HQ</span>
+        <span><span class="legend-dot" style="background:#1D9E75"></span>Travel One</span>
+        <span><span class="legend-dot" style="background:#D85A30"></span>Frosch</span>
+        <span><span class="legend-dot" style="background:#534AB7"></span>Direct Travel</span>
+        <span><span class="legend-dot" style="background:#BA7517"></span>Travel Experts</span>
+      </div>
+      <div style="position:relative;height:260px"><canvas id="c13" role="img" aria-label="Evolución de top 5 agencias por año">Top 5 agencias evolución.</canvas></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+function showSection(id){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('section-'+id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+const fmt=v=>'$'+Math.round(v).toLocaleString('es-CR');
+const fmtK=v=>{if(v>=1000000)return '$'+(v/1000000).toFixed(2)+'M';if(v>=1000)return '$'+(v/1000).toFixed(0)+'K';return '$'+Math.round(v)};
+
+const agencyData=[
+  {n:'VIRTUOSO HQ',c:'Virtuoso',v24:117711,v25:34195,v26:22254,t:174160,bkg:15,tick:11611,tend:'↑'},
+  {n:'Travel One, Inc.',c:'Virtuoso',v24:32521,v25:39581,v26:88730,t:160832,bkg:4,tick:40208,tend:'↑'},
+  {n:'Frosch Int. Travel',c:'Virtuoso',v24:0,v25:83349,v26:59608,t:142956,bkg:6,tick:23826,tend:'↑'},
+  {n:'Direct Travel',c:'Virtuoso',v24:62106,v25:36411,v26:43422,t:141939,bkg:20,tick:7097,tend:'↑'},
+  {n:'Travel Experts Inc.',c:'Virtuoso',v24:46355,v25:68559,v26:25817,t:140731,bkg:19,tick:7407,tend:'→'},
+  {n:'Viajes Intermex',c:'Virtuoso',v24:88282,v25:31382,v26:481,t:120144,bkg:10,tick:12014,tend:'↓'},
+  {n:'Fora Travel',c:'Virtuoso',v24:11706,v25:47713,v26:47625,t:107044,bkg:26,tick:4117,tend:'↑'},
+  {n:'Bayside Travel',c:'Virtuoso',v24:39174,v25:26261,v26:11098,t:76533,bkg:9,tick:8504,tend:'↑'},
+  {n:"Hill's Travel",c:'Virtuoso',v24:0,v25:18589,v26:50167,t:68756,bkg:3,tick:22919,tend:'↑'},
+  {n:'On The Map',c:'Virtuoso',v24:54208,v25:11612,v26:0,t:65819,bkg:5,tick:13164,tend:'↓'},
+  {n:'Lake Forest Travel',c:'Virtuoso',v24:1382,v25:21292,v26:36894,t:59569,bkg:8,tick:7446,tend:'↑'},
+  {n:'Embark Beyond',c:'Virtuoso',v24:0,v25:50797,v26:7864,t:58661,bkg:6,tick:9777,tend:'→'},
+  {n:'Grupo Nuba',c:'Virtuoso',v24:0,v25:58499,v26:0,t:58499,bkg:3,tick:19500,tend:'→'},
+  {n:'Cadence',c:'Virtuoso',v24:44882,v25:13138,v26:0,t:58020,bkg:5,tick:11604,tend:'↓'},
+  {n:'BBR Travel',c:'Virtuoso',v24:9592,v25:45951,v26:0,t:55543,bkg:3,tick:18514,tend:'→'},
+  {n:'All Travel Guru',c:'Virtuoso',v24:25495,v25:29695,v26:0,t:55191,bkg:7,tick:7884,tend:'→'},
+  {n:'Coastline Travel',c:'Virtuoso',v24:19040,v25:32270,v26:3142,t:54452,bkg:5,tick:10890,tend:'→'},
+  {n:'Avenue Two Travel',c:'Virtuoso',v24:38896,v25:14850,v26:0,t:53746,bkg:8,tick:6718,tend:'↓'},
+  {n:'Travelex Int.',c:'Virtuoso',v24:20309,v25:27993,v26:0,t:48302,bkg:4,tick:12076,tend:'→'},
+  {n:'New Act Travel',c:'Virtuoso',v24:37281,v25:0,v26:9565,t:46846,bkg:2,tick:23423,tend:'↑'},
+  {n:'Valerie Wilson NY',c:'Virtuoso',v24:18995,v25:17694,v26:8678,t:45366,bkg:8,tick:5671,tend:'↑'},
+  {n:'Montecito Village',c:'Virtuoso',v24:13124,v25:26376,v26:4287,t:43787,bkg:9,tick:4865,tend:'→'},
+  {n:'Flair Travel',c:'Virtuoso',v24:0,v25:30021,v26:12933,t:42954,bkg:2,tick:21477,tend:'↑'},
+  {n:'Herff Travel',c:'Virtuoso',v24:31986,v25:10130,v26:0,t:42116,bkg:4,tick:10529,tend:'↓'},
+  {n:'Mallard Travel',c:'Virtuoso',v24:880,v25:33595,v26:4726,t:39201,bkg:4,tick:9800,tend:'→'},
+];
+
+const inactiveData=[
+  {n:'Glass Slipper (SANTRA)',signal:'Posible agencia de prueba',v24:37080,bkg:3,tick:12360},
+  {n:'New Canaan Travel World',signal:'Posible migración a competidor',v24:33848,bkg:3,tick:11283},
+  {n:'Valerie Wilson - Boothbay',signal:'Booking único — sin lealtad',v24:29011,bkg:1,tick:29011},
+  {n:'Valerie Wilson - New Canaan',signal:'Booking único — sin lealtad',v24:16895,bkg:1,tick:16895},
+  {n:'GSP Travel',signal:'Booking único — sin lealtad',v24:16480,bkg:1,tick:16480},
+  {n:'Primetour Viagens',signal:'Booking único — sin lealtad',v24:15147,bkg:1,tick:15147},
+  {n:'Corp. Travel Mayorista',signal:'Posible migración a competidor',v24:13969,bkg:3,tick:4656},
+  {n:'Lake Shore Travel',signal:'Requiere outreach urgente',v24:13232,bkg:3,tick:4411},
+  {n:'Sixth Star Travel',signal:'Booking único — sin lealtad',v24:11251,bkg:1,tick:11251},
+  {n:'Protravel NJ',signal:'Booking único — sin lealtad',v24:9523,bkg:1,tick:9523},
+  {n:'Executours Travel',signal:'Booking único — sin lealtad',v24:9479,bkg:1,tick:9479},
+  {n:'Travel Associates USA',signal:'Booking único — sin lealtad',v24:8151,bkg:1,tick:8151},
+  {n:'Valerie Wilson - Hilton Head',signal:'Booking único — sin lealtad',v24:7928,bkg:1,tick:7928},
+  {n:'Deprez Travel',signal:'Booking único — sin lealtad',v24:7849,bkg:1,tick:7849},
+  {n:'MTravel',signal:'Booking único — sin lealtad',v24:7017,bkg:1,tick:7017},
+];
+
+function buildAgencyTable(){
+  const tb=document.getElementById('agency-table');
+  agencyData.forEach((a,i)=>{
+    const tc=a.tend==='↑'?'trend-up':a.tend==='↓'?'trend-down':'trend-flat';
+    tb.innerHTML+=`<tr>
+      <td><span class="rank-num">${i+1}</span></td>
+      <td>${a.n}</td><td>${a.c}</td>
+      <td>${a.v24>0?fmtK(a.v24):'—'}</td>
+      <td>${a.v25>0?fmtK(a.v25):'—'}</td>
+      <td>${a.v26>0?fmtK(a.v26):'—'}</td>
+      <td><strong>${fmtK(a.t)}</strong></td>
+      <td>${a.bkg}</td>
+      <td>${fmtK(a.tick)}</td>
+      <td class="${tc}">${a.tend==='↑'?'Creciendo':a.tend==='↓'?'Decreciendo':'Estable'}</td>
+    </tr>`;
+  });
+}
+
+function buildInactiveTable(){
+  const tb=document.getElementById('inactive-table');
+  inactiveData.forEach((a,i)=>{
+    const risk=a.signal.includes('migración')?'risk-high':a.signal.includes('urgente')?'risk-med':'risk-low';
+    tb.innerHTML+=`<tr>
+      <td><span class="rank-num">${i+1}</span></td>
+      <td>${a.n}</td>
+      <td>${fmtK(a.v24)}</td>
+      <td>${a.bkg}</td>
+      <td>${fmtK(a.tick)}</td>
+      <td><span class="risk-tag ${risk}">${a.signal}</span></td>
+    </tr>`;
+  });
+}
+
+function initCharts(){
+  const years=['2024','2025','2026 (parcial)'];
+
+  new Chart(document.getElementById('c1'),{
+    type:'bar',
+    data:{labels:years,datasets:[{label:'Venta neta',data:[1212101,1192660,598664],backgroundColor:['#378ADD','#1D9E75','#BA7517'],borderRadius:4,borderWidth:0}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'  '+fmt(c.raw)}}},scales:{y:{ticks:{callback:v=>fmtK(v)},grid:{color:'rgba(0,0,0,0.04)'}},x:{grid:{display:false},ticks:{autoSkip:false}}}}
+  });
+
+  new Chart(document.getElementById('c2'),{
+    type:'bar',
+    data:{labels:years,datasets:[
+      {label:'Bookings',data:[154,130,73],backgroundColor:'rgba(83,74,183,0.8)',yAxisID:'y',borderRadius:4,borderWidth:0},
+      {label:'Ticket promedio ($)',data:[7871,9174,8201],type:'line',borderColor:'#D85A30',backgroundColor:'rgba(216,90,48,0.1)',yAxisID:'y2',tension:.3,pointRadius:5,fill:true}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{callback:v=>v},grid:{color:'rgba(0,0,0,0.04)'}},y2:{position:'right',ticks:{callback:v=>'$'+v.toLocaleString()},grid:{display:false}},x:{grid:{display:false},ticks:{autoSkip:false}}}}
+  });
+
+  new Chart(document.getElementById('c3'),{
+    type:'bar',
+    data:{labels:years,datasets:[
+      {label:'Activas',data:[70,66,42],backgroundColor:'rgba(29,158,117,0.8)',borderRadius:4,borderWidth:0},
+      {label:'Perdidas',data:[0,34,40],backgroundColor:'rgba(216,90,48,0.8)',borderRadius:4,borderWidth:0},
+      {label:'Nuevas',data:[0,30,16],backgroundColor:'rgba(55,138,221,0.8)',borderRadius:4,borderWidth:0}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{stacked:false,grid:{display:false},ticks:{autoSkip:false}},y:{grid:{color:'rgba(0,0,0,0.04)'}}}}
+  });
+
+  new Chart(document.getElementById('c4'),{
+    type:'doughnut',
+    data:{labels:['Virtuoso $2.82M','Signature $181K'],datasets:[{data:[2822528,181017],backgroundColor:['#378ADD','#D85A30'],borderWidth:0,hoverOffset:4}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.label+' ('+Math.round(c.parsed/3003545*100)+'%)'}}}}}
+  );
+
+  const top10=agencyData.slice(0,10);
+  new Chart(document.getElementById('c5'),{
+    type:'bar',
+    data:{labels:top10.map(a=>a.n.length>18?a.n.substring(0,16)+'…':a.n),datasets:[
+      {label:'2024',data:top10.map(a=>a.v24),backgroundColor:'rgba(55,138,221,0.75)',borderRadius:3,borderWidth:0},
+      {label:'2025',data:top10.map(a=>a.v25),backgroundColor:'rgba(29,158,117,0.75)',borderRadius:3,borderWidth:0},
+      {label:'2026',data:top10.map(a=>a.v26),backgroundColor:'rgba(186,117,23,0.75)',borderRadius:3,borderWidth:0}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{autoSkip:false,maxRotation:35,font:{size:10}}},y:{ticks:{callback:v=>fmtK(v)},grid:{color:'rgba(0,0,0,0.04)'}}}}
+  });
+
+  const top15tick=agencyData.slice(0,15).sort((a,b)=>b.tick-a.tick);
+  new Chart(document.getElementById('c6'),{
+    type:'bar',
+    data:{labels:top15tick.map(a=>a.n.length>16?a.n.substring(0,14)+'…':a.n),datasets:[{label:'Ticket ($)',data:top15tick.map(a=>a.tick),backgroundColor:top15tick.map(a=>a.tick>20000?'#D85A30':a.tick>10000?'#534AB7':'rgba(55,138,221,0.6)'),borderRadius:4,borderWidth:0}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'  Ticket: '+fmt(c.raw)}}},scales:{x:{grid:{display:false},ticks:{autoSkip:false,maxRotation:40,font:{size:10}}},y:{ticks:{callback:v=>'$'+v.toLocaleString()},grid:{color:'rgba(0,0,0,0.04)'}}}}
+  });
+
+  new Chart(document.getElementById('c7'),{
+    type:'bar',
+    data:{labels:years,datasets:[
+      {label:'Virtuoso',data:[1188653,1094819,539056],backgroundColor:'rgba(55,138,221,0.8)',borderRadius:4,borderWidth:0},
+      {label:'Signature',data:[23447,97841,59608],backgroundColor:'rgba(216,90,48,0.8)',borderRadius:4,borderWidth:0}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{autoSkip:false}},y:{ticks:{callback:v=>fmtK(v)},grid:{color:'rgba(0,0,0,0.04)'}}}}
+  });
+
+  new Chart(document.getElementById('c8'),{
+    type:'line',
+    data:{labels:years,datasets:[
+      {label:'Virtuoso',data:[7924,8689,7701],borderColor:'#378ADD',backgroundColor:'rgba(55,138,221,0.08)',tension:.3,pointRadius:6,fill:true,pointBackgroundColor:'#378ADD'},
+      {label:'Signature',data:[5862,24460,19869],borderColor:'#D85A30',backgroundColor:'rgba(216,90,48,0.08)',tension:.3,pointRadius:6,fill:true,pointBackgroundColor:'#D85A30',borderDash:[6,3]}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{autoSkip:false}},y:{ticks:{callback:v=>'$'+v.toLocaleString()},grid:{color:'rgba(0,0,0,0.04)'}}}}
+  });
+
+  new Chart(document.getElementById('c9'),{
+    type:'bar',
+    data:{labels:['Virtuoso 24','Virtuoso 25','Virtuoso 26','Signature 24','Signature 25','Signature 26'],datasets:[
+      {label:'Venta neta ($)',data:[1188653,1094819,539056,23447,97841,59608],backgroundColor:['#378ADD','#378ADD','rgba(55,138,221,0.5)','#D85A30','#D85A30','rgba(216,90,48,0.5)'],borderRadius:4,borderWidth:0}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'  '+fmt(c.raw)}}},scales:{x:{grid:{display:false},ticks:{font:{size:10}}},y:{ticks:{callback:v=>fmtK(v)},grid:{color:'rgba(0,0,0,0.04)'}}}}
+  });
+
+  new Chart(document.getElementById('c10'),{
+    type:'bar',
+    data:{labels:years,datasets:[
+      {label:'Activas',data:[70,66,42],backgroundColor:'rgba(29,158,117,0.8)',borderRadius:4,borderWidth:0},
+      {label:'Nuevas',data:[0,30,16],backgroundColor:'rgba(55,138,221,0.8)',borderRadius:4,borderWidth:0},
+      {label:'Perdidas',data:[0,34,40],backgroundColor:'rgba(216,90,48,0.8)',borderRadius:4,borderWidth:0}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{autoSkip:false}},y:{grid:{color:'rgba(0,0,0,0.04)'}}}}
+  });
+
+  new Chart(document.getElementById('c11'),{
+    type:'doughnut',
+    data:{labels:['3 años seguidos','Retenidas 25→26','Nuevas en 2025','Churn 24→25','Nuevas en 2026'],datasets:[{data:[17,26,30,34,16],backgroundColor:['#378ADD','#1D9E75','#BA7517','#D85A30','#534AB7'],borderWidth:0,hoverOffset:4}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'50%',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.label+': '+c.raw+' agencias'}}}}
+  });
+
+  new Chart(document.getElementById('c12'),{
+    type:'bar',
+    data:{labels:inactiveData.map(a=>a.n.length>20?a.n.substring(0,18)+'…':a.n),datasets:[{label:'Venta perdida',data:inactiveData.map(a=>a.v24),backgroundColor:inactiveData.map(a=>a.signal.includes('migración')?'#D85A30':a.signal.includes('urgente')?'#BA7517':'rgba(216,90,48,0.4)'),borderRadius:4,borderWidth:0}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>'  '+fmt(c.raw)}}},scales:{x:{ticks:{callback:v=>fmtK(v)},grid:{color:'rgba(0,0,0,0.04)'}},y:{grid:{display:false},ticks:{font:{size:10}}}}}
+  });
+
+  new Chart(document.getElementById('c13'),{
+    type:'line',
+    data:{labels:years,datasets:[
+      {label:'VIRTUOSO HQ',data:[117711,34195,22254],borderColor:'#378ADD',tension:.3,pointRadius:5,fill:false},
+      {label:'Travel One',data:[32521,39581,88730],borderColor:'#1D9E75',tension:.3,pointRadius:5,fill:false},
+      {label:'Frosch',data:[0,83349,59608],borderColor:'#D85A30',tension:.3,pointRadius:5,fill:false,borderDash:[6,3]},
+      {label:'Direct Travel',data:[62106,36411,43422],borderColor:'#534AB7',tension:.3,pointRadius:5,fill:false,borderDash:[4,2]},
+      {label:'Travel Experts',data:[46355,68559,25817],borderColor:'#BA7517',tension:.3,pointRadius:5,fill:false,borderDash:[8,4]}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.dataset.label+': '+fmt(c.raw)}}},scales:{x:{grid:{display:false},ticks:{autoSkip:false}},y:{ticks:{callback:v=>fmtK(v)},grid:{color:'rgba(0,0,0,0.04)'}}}}
+  });
+}
+
+buildAgencyTable();
+buildInactiveTable();
+initCharts();
+</script>
